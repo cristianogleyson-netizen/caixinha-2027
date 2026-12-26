@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
     .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .user-email { font-size: 0.85rem; color: var(--muted); }
@@ -28,7 +28,7 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .tab-btn { background: var(--card); color: var(--text); border: 1px solid var(--card-border); padding: 10px 18px; border-radius: 999px; cursor: pointer; font-weight: 600; transition: 0.2s; }
     .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; }
     .card-label { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 6px; }
     .card-value { font-size: 1.6rem; font-weight: 700; }
@@ -41,14 +41,15 @@
     .btn { background: var(--accent); color: #052e16; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .btn:hover { background: var(--accent-hover); }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--card-border); background: #1a2825; color: var(--text); cursor: pointer; }
+    .btn-sm { padding: 5px 8px; font-size: 0.76rem; border-radius: 6px; border: 1px solid var(--card-border); background: #1a2825; color: var(--text); cursor: pointer; white-space: nowrap; line-height: 1.25; }
     .btn-sm.paid { background: rgba(16, 185, 129, 0.2); color: var(--accent); border-color: var(--accent); }
+    .btn-sm.parc { background: rgba(245, 158, 11, 0.18); color: var(--warning); border-color: rgba(245, 158, 11, 0.5); }
     .btn-sm.pend { background: rgba(239, 68, 68, 0.15); color: var(--danger); border-color: rgba(239, 68, 68, 0.4); }
-    .btn-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
     .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 650px; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 0.9rem; }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 0.88rem; }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
     .row-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
     input, select { background: #0f1715; border: 1px solid var(--card-border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 0.9rem; }
     #toast { position: fixed; top: 20px; right: 20px; background: var(--accent); color: #052e16; font-weight: 700; padding: 10px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; transform: translateY(-10px); z-index: 9999; }
@@ -58,20 +59,32 @@
     .login-box { display: grid; gap: 12px; margin-top: 12px; }
     .error-msg { color: var(--danger); font-size: 0.88rem; min-height: 20px; }
     .hidden { display: none !important; }
+
+    /* Modal Pagamentos Parciais */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9000; }
+    .modal { width: 100%; max-width: 490px; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+    .modal-body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .tx-list { display: grid; gap: 8px; margin-top: 12px; max-height: 220px; overflow-y: auto; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; background: #0f1715; border: 1px solid var(--card-border); border-radius: 8px; padding: 8px 10px; font-size: 0.86rem; }
+
+    /* Sorteio manual */
+    .winner-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border); display: grid; gap: 8px; }
+    .winner-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
   <div id="toast">✓ Salvo!</div>
 
   <div class="container">
-    <!-- ECRÃ DE LOGIN -->
+    <!-- TELA DE LOGIN -->
     <section id="loginView" class="login-wrap">
       <div class="card">
         <h1 style="font-size: 1.35rem; margin-bottom: 6px;">🔐 Caixinha dos Amigos 2027</h1>
-        <p class="sub">Entre com o seu e-mail e palavra-passe autorizados no Firebase.</p>
+        <p class="sub">Entre com o seu e-mail e senha autorizados no Firebase.</p>
         <form id="loginForm" class="login-box">
           <input type="email" id="loginEmail" placeholder="E-mail (ex.: karleti123@gmail.com)" required autocomplete="email" />
-          <input type="password" id="loginPassword" placeholder="Palavra-passe" required autocomplete="current-password" />
+          <input type="password" id="loginPassword" placeholder="Senha" required autocomplete="current-password" />
           <div id="loginError" class="error-msg"></div>
           <button type="submit" class="btn" id="btnLogin">Entrar</button>
         </form>
@@ -83,7 +96,7 @@
       <header>
         <div class="title-area">
           <h1>💰 Caixinha dos Amigos 2027</h1>
-          <div class="status"><span class="dot"></span> <span id="syncStatus">A aguardar sessão...</span></div>
+          <div class="status"><span class="dot"></span> <span id="syncStatus">Aguardando sessão...</span></div>
         </div>
         <div class="header-right">
           <span id="userEmailLabel" class="user-email"></span>
@@ -119,16 +132,16 @@
           <div class="card">
             <div class="card-label">A Receber de Empréstimos</div>
             <div class="card-value yellow" id="kpiAReceber">R$ 0,00</div>
-            <div class="sub">Com juros de 20% a cada 30 dias</div>
+            <div class="sub">Saldo restante c/ juros de 20% a cada 30 dias</div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-label">Regras Oficiais — 2027</div>
           <ul class="rules-list">
-            <li>📅 <strong>Mensalidade:</strong> R$ 100,00 por membro, todo dia 01 de cada mês.</li>
-            <li>💸 <strong>Empréstimo:</strong> exclusivo para membros, limite de R$ 1.000,00, juros de 20% a cada 30 dias.</li>
-            <li>🎁 <strong>Sorteios:</strong> a cada 2 meses (Fev, Abr, Jun, Ago, Out, Dez). Valor: R$ 70,00 por pessoa. Prémios: 1.º R$ 200 (PIX) e 2.º R$ 100 (PIX).</li>
+            <li>📅 <strong>Mensalidade:</strong> meta de R$ 100,00 por membro, todo dia 01 (pagamentos parciais com valor e data).</li>
+            <li>💸 <strong>Empréstimo:</strong> exclusivo para membros, limite de R$ 1.000,00, juros de 20% a cada 30 dias (abatimentos parciais com valor e data).</li>
+            <li>🎁 <strong>Sorteios:</strong> a cada 2 meses (Fev, Abr, Jun, Ago, Out, Dez). Meta: R$ 70,00 por pessoa (parcial permitida). Ganhadores manuais após o sorteio físico (1º R$ 200 PIX e 2º R$ 100 PIX).</li>
           </ul>
         </div>
       </section>
@@ -138,6 +151,7 @@
         <div class="row-form">
           <input type="text" id="novoMembroNome" placeholder="Nome do novo amigo" />
           <button class="btn" id="btnAddMembro">+ Adicionar Membro</button>
+          <span class="sub">Clique em qualquer mês para lançar valor parcial/total e data.</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -156,12 +170,12 @@
       <!-- ABA EMPRÉSTIMOS -->
       <section id="emprestimos" class="section">
         <div class="card" style="margin-bottom: 16px;">
-          <div class="card-label" style="margin-bottom: 10px;">Registar Novo Empréstimo (Máx. R$ 1.000,00)</div>
+          <div class="card-label" style="margin-bottom: 10px;">Registrar Novo Empréstimo (Máx. R$ 1.000,00)</div>
           <div class="row-form" style="margin-bottom: 0;">
             <select id="empMembro"></select>
-            <input type="number" id="empValor" placeholder="Valor (R$)" max="1000" min="1" />
+            <input type="number" id="empValor" placeholder="Valor (R$)" max="1000" min="1" step="0.01" />
             <input type="date" id="empData" />
-            <button class="btn" id="btnAddEmprestimo">Registar</button>
+            <button class="btn" id="btnAddEmprestimo">Registrar</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -172,8 +186,9 @@
                 <th>Valor Original</th>
                 <th>Data</th>
                 <th>Períodos (30d)</th>
-                <th>Total c/ Juros (20%)</th>
-                <th>Estado</th>
+                <th>Total c/ Juros</th>
+                <th>Pago / Restante</th>
+                <th>Status</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -184,8 +199,36 @@
 
       <!-- ABA SORTEIOS -->
       <section id="sorteios" class="section">
+        <p class="sub" style="margin-bottom: 12px;">Clique no membro para lançar pagamentos parciais/totais com data (meta R$ 70,00). Após o sorteio físico, selecione os ganhadores manualmente.</p>
         <div id="listaSorteios" class="grid"></div>
       </section>
+    </div>
+  </div>
+
+  <!-- MODAL LANÇAMENTO (MENSALIDADE, SORTEIO OU EMPRÉSTIMO) -->
+  <div id="payModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitulo" style="font-size: 1.05rem;">Lançamento</h3>
+          <div id="modalResumo" class="sub">Meta: R$ 100,00</div>
+        </div>
+        <button class="btn-outline" id="btnFecharModal" type="button">Fechar</button>
+      </div>
+
+      <form id="modalForm">
+        <div class="modal-body-grid">
+          <input type="number" id="modalValor" placeholder="Valor (ex.: 50)" min="0.01" step="0.01" required />
+          <input type="date" id="modalData" required />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn">Adicionar pagamento</button>
+          <button type="button" class="btn-outline" id="btnPreencherRestante">Preencher restante</button>
+        </div>
+      </form>
+
+      <div class="card-label" style="margin-top: 16px;">Pagamentos lançados</div>
+      <div id="modalListaPagamentos" class="tx-list"></div>
     </div>
   </div>
 
@@ -209,6 +252,8 @@
     const auth = getAuth(app);
     const docRef = doc(db, "caixinhas", "amigos-2027");
 
+    const META_MENSALIDADE = 100;
+    const META_SORTEIO = 70;
     const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
     const MESES_SORTEIO = ["Fevereiro", "Abril", "Junho", "Agosto", "Outubro", "Dezembro"];
 
@@ -220,8 +265,15 @@
     };
 
     let unsubscribeSnapshot = null;
+    let modalCtx = null; // { tipo: 'mensalidade'|'sorteio'|'emprestimo', membro?, mesIdx?, sorteioIdx?, empId? }
 
-    const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const hojeISO = () => new Date().toISOString().slice(0, 10);
+    const fmtDataBR = (iso) => {
+      if (!iso) return "-";
+      const parts = iso.split("-");
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+    };
 
     let toastTimer;
     function showSavedToast() {
@@ -237,19 +289,167 @@
         await setDoc(docRef, state);
         showSavedToast();
       } catch (err) {
-        console.error("Erro ao guardar no Firebase:", err);
-        document.getElementById("syncStatus").textContent = "Sem permissão para guardar (verifique regras/e-mail)";
+        console.error("Erro ao salvar no Firebase:", err);
+        document.getElementById("syncStatus").textContent = "Sem permissão para salvar (verifique regras/e-mail)";
       }
     }
 
-    function normalizeState() {
-      state.membros.forEach(m => {
-        if (!state.mensalidades[m]) state.mensalidades[m] = Array(12).fill(false);
-      });
-      if (!state.emprestimos) state.emprestimos = [];
-      if (!state.sorteios || state.sorteios.length === 0) {
-        state.sorteios = MESES_SORTEIO.map(mes => ({ mes, pagos: {}, ganhador1: "", ganhador2: "" }));
+    function normalizeTxList(entry, legacyAmount) {
+      if (Array.isArray(entry)) {
+        return entry
+          .filter(item => item && Number(item.valor) > 0)
+          .map((item, idx) => ({
+            id: item.id || `${idx}-${item.data || "tx"}`,
+            valor: Number(item.valor),
+            data: item.data || ""
+          }));
       }
+      if (entry === true) {
+        return [{ id: "legacy-paid", valor: legacyAmount, data: "" }];
+      }
+      return [];
+    }
+
+    function totalEmpComJuros(emp) {
+      return Number(emp.valor || 0) * (1 + 0.2 * Number(emp.periodos || 1));
+    }
+
+    function normalizeState() {
+      if (!Array.isArray(state.membros)) state.membros = [];
+      if (!state.mensalidades || typeof state.mensalidades !== "object") state.mensalidades = {};
+
+      state.membros.forEach(m => {
+        const rawArr = Array.isArray(state.mensalidades[m]) ? state.mensalidades[m] : [];
+        state.mensalidades[m] = Array.from({ length: 12 }, (_, idx) => normalizeTxList(rawArr[idx], META_MENSALIDADE));
+      });
+
+      if (!Array.isArray(state.emprestimos)) state.emprestimos = [];
+      state.emprestimos.forEach(e => {
+        e.valor = Number(e.valor || 0);
+        e.periodos = Math.max(1, Number(e.periodos || 1));
+        e.pagamentos = normalizeTxList(e.pagamentos, 0);
+        e.quitado = Boolean(e.quitado);
+      });
+
+      if (!Array.isArray(state.sorteios) || state.sorteios.length === 0) {
+        state.sorteios = MESES_SORTEIO.map(mes => ({ mes, pagos: {}, ganhador1: "", ganhador2: "" }));
+      } else {
+        state.sorteios.forEach(s => {
+          if (!s.pagos || typeof s.pagos !== "object") s.pagos = {};
+          state.membros.forEach(m => {
+            s.pagos[m] = normalizeTxList(s.pagos[m], META_SORTEIO);
+          });
+          s.ganhador1 = s.ganhador1 || "";
+          s.ganhador2 = s.ganhador2 || "";
+        });
+      }
+    }
+
+    function somaTxList(lista) {
+      return (lista || []).reduce((acc, tx) => acc + Number(tx.valor || 0), 0);
+    }
+
+    function getEmpTarget(ctx) {
+      return state.emprestimos.find(e => e.id === ctx.empId);
+    }
+
+    function getTxList(ctx) {
+      if (ctx.tipo === "mensalidade") {
+        return state.mensalidades[ctx.membro]?.[ctx.mesIdx] || [];
+      }
+      if (ctx.tipo === "sorteio") {
+        return state.sorteios[ctx.sorteioIdx]?.pagos?.[ctx.membro] || [];
+      }
+      return getEmpTarget(ctx)?.pagamentos || [];
+    }
+
+    function setTxList(ctx, novaLista) {
+      if (ctx.tipo === "mensalidade") {
+        state.mensalidades[ctx.membro][ctx.mesIdx] = novaLista;
+      } else if (ctx.tipo === "sorteio") {
+        state.sorteios[ctx.sorteioIdx].pagos[ctx.membro] = novaLista;
+      } else {
+        const emp = getEmpTarget(ctx);
+        if (emp) {
+          emp.pagamentos = novaLista;
+          const total = totalEmpComJuros(emp);
+          const pago = somaTxList(novaLista);
+          if (pago >= total && total > 0) emp.quitado = true;
+        }
+      }
+    }
+
+    function getMeta(ctx) {
+      if (ctx.tipo === "mensalidade") return META_MENSALIDADE;
+      if (ctx.tipo === "sorteio") return META_SORTEIO;
+      const emp = getEmpTarget(ctx);
+      return emp ? totalEmpComJuros(emp) : 0;
+    }
+
+    function renderModal() {
+      if (!modalCtx) return;
+      const meta = getMeta(modalCtx);
+      const lista = getTxList(modalCtx);
+      const total = somaTxList(lista);
+      const restante = Math.max(0, meta - total);
+
+      let titulo = "";
+      let contexto = "";
+      if (modalCtx.tipo === "mensalidade") {
+        titulo = `${modalCtx.membro} — ${MESES[modalCtx.mesIdx]}/2027`;
+        contexto = "Meta mensalidade";
+      } else if (modalCtx.tipo === "sorteio") {
+        titulo = `${modalCtx.membro} — Sorteio ${state.sorteios[modalCtx.sorteioIdx].mes} 2027`;
+        contexto = "Meta sorteio";
+      } else {
+        const emp = getEmpTarget(modalCtx);
+        titulo = `Empréstimo — ${emp?.membro || ""}`;
+        contexto = "Total c/ juros";
+      }
+
+      document.getElementById("modalTitulo").textContent = titulo;
+      document.getElementById("modalResumo").textContent =
+        `Pago: ${fmt(total)} de ${fmt(meta)} (${contexto} · Restante: ${fmt(restante)})`;
+
+      const listEl = document.getElementById("modalListaPagamentos");
+      if (lista.length === 0) {
+        listEl.innerHTML = `<div class="sub">Nenhum pagamento lançado.</div>`;
+      } else {
+        listEl.innerHTML = lista.map(tx => `
+          <div class="tx-item">
+            <div>
+              <strong>${fmt(tx.valor)}</strong>
+              <span class="sub" style="margin-left:8px;">${fmtDataBR(tx.data)}</span>
+            </div>
+            <button type="button" class="btn-danger" data-tx-id="${tx.id}">Excluir</button>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll("button[data-tx-id]").forEach(btn => {
+          btn.onclick = () => {
+            const txId = btn.dataset.txId;
+            setTxList(modalCtx, lista.filter(x => x.id !== txId));
+            render();
+            renderModal();
+            saveState();
+          };
+        });
+      }
+    }
+
+    function openPayModal(ctx) {
+      modalCtx = ctx;
+      const meta = getMeta(ctx);
+      const restante = Math.max(0, meta - somaTxList(getTxList(ctx)));
+      document.getElementById("modalValor").value = restante > 0 ? restante.toFixed(2) : "";
+      document.getElementById("modalData").value = hojeISO();
+      renderModal();
+      document.getElementById("payModalBackdrop").classList.remove("hidden");
+    }
+
+    function closePayModal() {
+      modalCtx = null;
+      document.getElementById("payModalBackdrop").classList.add("hidden");
     }
 
     function render() {
@@ -257,29 +457,39 @@
 
       let totalMensalidades = 0;
       state.membros.forEach(m => {
-        (state.mensalidades[m] || []).forEach(p => { if (p) totalMensalidades += 100; });
+        for (let i = 0; i < 12; i++) {
+          totalMensalidades += somaTxList(state.mensalidades[m][i]);
+        }
       });
 
       let empAberto = 0;
       let aReceber = 0;
       let jurosRecebidos = 0;
       let qtdAbertos = 0;
+
       state.emprestimos.forEach(e => {
-        const totalComJuros = e.valor * (1 + 0.2 * e.periodos);
-        const juros = totalComJuros - e.valor;
+        const totalComJuros = totalEmpComJuros(e);
+        const pago = somaTxList(e.pagamentos);
+        const restante = Math.max(0, totalComJuros - pago);
+        const jurosTotais = Math.max(0, totalComJuros - e.valor);
+
         if (e.quitado) {
-          jurosRecebidos += juros;
+          jurosRecebidos += jurosTotais;
         } else {
           empAberto += e.valor;
-          aReceber += totalComJuros;
+          aReceber += restante;
           qtdAbertos++;
+          const pagoJuros = Math.max(0, pago - e.valor);
+          jurosRecebidos += Math.min(jurosTotais, pagoJuros);
         }
       });
 
       let sorteioRecebido = 0;
       let premiosPagos = 0;
       state.sorteios.forEach(s => {
-        state.membros.forEach(m => { if (s.pagos && s.pagos[m]) sorteioRecebido += 70; });
+        state.membros.forEach(m => {
+          sorteioRecebido += somaTxList(s.pagos?.[m]);
+        });
         if (s.ganhador1) premiosPagos += 200;
         if (s.ganhador2) premiosPagos += 100;
       });
@@ -293,49 +503,68 @@
       document.getElementById("kpiEmprestimosCount").textContent = `${qtdAbertos} em aberto`;
       document.getElementById("kpiAReceber").textContent = fmt(aReceber);
 
+      // Tabela Mensalidades
       const tbMens = document.getElementById("tabelaMensalidades");
       tbMens.innerHTML = "";
       state.membros.forEach(m => {
         const tr = document.createElement("tr");
         let html = `<td><strong>${m}</strong></td>`;
         MESES.forEach((_, idx) => {
-          const pago = state.mensalidades[m][idx];
-          html += `<td><button class="btn-sm ${pago ? 'paid' : 'pend'}" data-m="${m}" data-i="${idx}">${pago ? 'Pago' : 'Pend.'}</button></td>`;
+          const lista = state.mensalidades[m][idx] || [];
+          const soma = somaTxList(lista);
+          const ultimaData = lista.length ? fmtDataBR(lista[lista.length - 1].data) : "";
+          let cls = "pend";
+          let label = "Pend.";
+          if (soma >= META_MENSALIDADE) {
+            cls = "paid";
+            label = `R$${soma.toFixed(0)}`;
+          } else if (soma > 0) {
+            cls = "parc";
+            label = `R$${soma.toFixed(0)}/100`;
+          }
+          const titleAttr = ultimaData ? `title="Último pagamento: ${ultimaData}"` : `title="Sem pagamento"`;
+          html += `<td><button type="button" class="btn-sm ${cls}" data-m="${m}" data-i="${idx}" ${titleAttr}>${label}</button></td>`;
         });
         tr.innerHTML = html;
         tbMens.appendChild(tr);
       });
       tbMens.querySelectorAll("button").forEach(btn => {
-        btn.onclick = () => {
-          const m = btn.dataset.m;
-          const i = Number(btn.dataset.i);
-          state.mensalidades[m][i] = !state.mensalidades[m][i];
-          render();
-          saveState();
-        };
+        btn.onclick = () => openPayModal({ tipo: "mensalidade", membro: btn.dataset.m, mesIdx: Number(btn.dataset.i) });
       });
 
+      // Select Empréstimo
       const sel = document.getElementById("empMembro");
       sel.innerHTML = state.membros.map(m => `<option value="${m}">${m}</option>`).join("");
 
+      // Tabela Empréstimos (parciais com valor e data)
       const tbEmp = document.getElementById("tabelaEmprestimos");
       tbEmp.innerHTML = "";
       state.emprestimos.forEach(e => {
-        const total = e.valor * (1 + 0.2 * e.periodos);
+        const total = totalEmpComJuros(e);
+        const pago = somaTxList(e.pagamentos);
+        const restante = Math.max(0, total - pago);
+        const statusCls = e.quitado ? "paid" : (pago > 0 ? "parc" : "pend");
+        const statusLabel = e.quitado ? "Quitado" : (pago > 0 ? "Parcial" : "Aberto");
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${e.membro}</td>
+          <td><strong>${e.membro}</strong></td>
           <td>${fmt(e.valor)}</td>
-          <td>${e.data || "-"}</td>
+          <td>${fmtDataBR(e.data)}</td>
           <td>
             <button class="btn-sm" data-act="minus" data-id="${e.id}">−30d</button>
             <strong style="margin:0 6px;">${e.periodos}</strong>
             <button class="btn-sm" data-act="plus" data-id="${e.id}">+30d</button>
           </td>
           <td class="yellow"><strong>${fmt(total)}</strong></td>
-          <td><span class="btn-sm ${e.quitado ? 'paid' : 'pend'}">${e.quitado ? 'Liquidado' : 'Aberto'}</span></td>
+          <td>
+            <button type="button" class="btn-sm ${statusCls}" data-act="pay" data-id="${e.id}" title="Clique para lançar abatimento parcial ou total">
+              ${pago > 0 ? `R$${pago.toFixed(0)} / Rest. R$${restante.toFixed(0)}` : 'Lançar pag.'}
+            </button>
+          </td>
+          <td><span class="btn-sm ${statusCls}">${statusLabel}</span></td>
           <td style="display:flex;gap:6px;">
-            <button class="btn-sm" data-act="toggle" data-id="${e.id}">${e.quitado ? 'Reabrir' : 'Liquidar'}</button>
+            <button class="btn-sm" data-act="toggle" data-id="${e.id}">${e.quitado ? 'Reabrir' : 'Quitar'}</button>
             <button class="btn-danger" data-act="del" data-id="${e.id}">X</button>
           </td>
         `;
@@ -345,6 +574,10 @@
         btn.onclick = () => {
           const id = btn.dataset.id;
           const act = btn.dataset.act;
+          if (act === "pay") {
+            openPayModal({ tipo: "emprestimo", empId: id });
+            return;
+          }
           const item = state.emprestimos.find(x => x.id === id);
           if (!item) return;
           if (act === "minus" && item.periodos > 1) item.periodos--;
@@ -356,56 +589,120 @@
         };
       });
 
+      // Sorteios (parcial com valor/data + ganhadores manuais)
       const listaSort = document.getElementById("listaSorteios");
       listaSort.innerHTML = "";
+      const optionsMembros = `<option value="">— Selecionar —</option>` +
+        state.membros.map(m => `<option value="${m}">${m}</option>`).join("");
+
       state.sorteios.forEach((s, sIdx) => {
         const card = document.createElement("div");
         card.className = "card";
+
         const membrosHtml = state.membros.map(m => {
-          const pago = s.pagos && s.pagos[m];
+          const lista = s.pagos?.[m] || [];
+          const soma = somaTxList(lista);
+          const ultimaData = lista.length ? fmtDataBR(lista[lista.length - 1].data) : "";
+          let cls = "pend";
+          let label = "Pend.";
+          if (soma >= META_SORTEIO) {
+            cls = "paid";
+            label = `R$${soma.toFixed(0)}`;
+          } else if (soma > 0) {
+            cls = "parc";
+            label = `R$${soma.toFixed(0)}/70`;
+          }
+          const titleAttr = ultimaData ? `title="Último pagamento: ${ultimaData}"` : `title="Sem pagamento"`;
           return `<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:0.88rem;">
             <span>${m}</span>
-            <button class="btn-sm ${pago ? 'paid' : 'pend'}" data-s="${sIdx}" data-m="${m}">${pago ? 'Pago R$70' : 'Pend.'}</button>
+            <button type="button" class="btn-sm ${cls}" data-s="${sIdx}" data-m="${m}" ${titleAttr}>${label}</button>
           </div>`;
         }).join("");
+
         card.innerHTML = `
           <div class="card-label">Sorteio — ${s.mes} 2027</div>
           ${membrosHtml}
-          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--card-border);font-size:0.85rem;">
-            <div>🥇 1.º (R$ 200 PIX): <strong class="green">${s.ganhador1 || "A definir"}</strong></div>
-            <div>🥈 2.º (R$ 100 PIX): <strong class="yellow">${s.ganhador2 || "A definir"}</strong></div>
-            <button class="btn" style="width:100%;margin-top:8px;padding:7px;" data-draw="${sIdx}">Sortear Vencedores</button>
+          <div class="winner-box">
+            <div class="winner-row">
+              <span class="green"><strong>🥇 1º (R$ 200)</strong></span>
+              <select data-win1="${sIdx}">${optionsMembros}</select>
+            </div>
+            <div class="winner-row">
+              <span class="yellow"><strong>🥈 2º (R$ 100)</strong></span>
+              <select data-win2="${sIdx}">${optionsMembros}</select>
+            </div>
+            <button type="button" class="btn-outline" style="width:100%;padding:6px;" data-clear-win="${sIdx}">Limpar ganhadores</button>
           </div>
         `;
         listaSort.appendChild(card);
-      });
-      listaSort.querySelectorAll("button[data-s]").forEach(btn => {
-        btn.onclick = () => {
-          const sIdx = Number(btn.dataset.s);
-          const m = btn.dataset.m;
-          if (!state.sorteios[sIdx].pagos) state.sorteios[sIdx].pagos = {};
-          state.sorteios[sIdx].pagos[m] = !state.sorteios[sIdx].pagos[m];
+
+        const sel1 = card.querySelector(`select[data-win1="${sIdx}"]`);
+        const sel2 = card.querySelector(`select[data-win2="${sIdx}"]`);
+        sel1.value = s.ganhador1 || "";
+        sel2.value = s.ganhador2 || "";
+
+        sel1.onchange = () => {
+          state.sorteios[sIdx].ganhador1 = sel1.value;
+          render();
+          saveState();
+        };
+        sel2.onchange = () => {
+          state.sorteios[sIdx].ganhador2 = sel2.value;
           render();
           saveState();
         };
       });
-      listaSort.querySelectorAll("button[data-draw]").forEach(btn => {
+
+      listaSort.querySelectorAll("button[data-s]").forEach(btn => {
+        btn.onclick = () => openPayModal({
+          tipo: "sorteio",
+          sorteioIdx: Number(btn.dataset.s),
+          membro: btn.dataset.m
+        });
+      });
+
+      listaSort.querySelectorAll("button[data-clear-win]").forEach(btn => {
         btn.onclick = () => {
-          const sIdx = Number(btn.dataset.draw);
-          const pagos = state.membros.filter(m => state.sorteios[sIdx].pagos && state.sorteios[sIdx].pagos[m]);
-          if (pagos.length < 2) {
-            alert("É preciso ter pelo menos 2 membros pagos (R$ 70) para sortear.");
-            return;
-          }
-          const emb = [...pagos].sort(() => Math.random() - 0.5);
-          state.sorteios[sIdx].ganhador1 = emb[0];
-          state.sorteios[sIdx].ganhador2 = emb[1];
+          const sIdx = Number(btn.dataset.clearWin);
+          state.sorteios[sIdx].ganhador1 = "";
+          state.sorteios[sIdx].ganhador2 = "";
           render();
           saveState();
         };
       });
     }
 
+    // Eventos Modal
+    document.getElementById("btnFecharModal").onclick = closePayModal;
+    document.getElementById("payModalBackdrop").onclick = (e) => {
+      if (e.target.id === "payModalBackdrop") closePayModal();
+    };
+    document.getElementById("btnPreencherRestante").onclick = () => {
+      if (!modalCtx) return;
+      const meta = getMeta(modalCtx);
+      const restante = Math.max(0, meta - somaTxList(getTxList(modalCtx)));
+      document.getElementById("modalValor").value = restante.toFixed(2);
+    };
+    document.getElementById("modalForm").onsubmit = (e) => {
+      e.preventDefault();
+      if (!modalCtx) return;
+      const valor = Number(document.getElementById("modalValor").value);
+      const data = document.getElementById("modalData").value || hojeISO();
+      if (!valor || valor <= 0) return;
+
+      const atual = [...getTxList(modalCtx)];
+      atual.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        valor,
+        data
+      });
+      setTxList(modalCtx, atual);
+      render();
+      renderModal();
+      saveState();
+    };
+
+    // Eventos UI
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -420,7 +717,11 @@
       const nome = input.value.trim();
       if (!nome || state.membros.includes(nome)) return;
       state.membros.push(nome);
-      state.mensalidades[nome] = Array(12).fill(false);
+      state.mensalidades[nome] = Array.from({ length: 12 }, () => []);
+      state.sorteios.forEach(s => {
+        if (!s.pagos) s.pagos = {};
+        s.pagos[nome] = [];
+      });
       input.value = "";
       render();
       saveState();
@@ -429,12 +730,20 @@
     document.getElementById("btnAddEmprestimo").onclick = () => {
       const membro = document.getElementById("empMembro").value;
       const valor = Number(document.getElementById("empValor").value);
-      const data = document.getElementById("empData").value;
+      const data = document.getElementById("empData").value || hojeISO();
       if (!valor || valor <= 0 || valor > 1000) {
         alert("O valor deve ser entre R$ 1,00 e R$ 1.000,00.");
         return;
       }
-      state.emprestimos.push({ id: String(Date.now()), membro, valor, data, periodos: 1, quitado: false });
+      state.emprestimos.push({
+        id: String(Date.now()),
+        membro,
+        valor,
+        data,
+        periodos: 1,
+        pagamentos: [],
+        quitado: false
+      });
       document.getElementById("empValor").value = "";
       render();
       saveState();
@@ -448,7 +757,7 @@
       const btn = document.getElementById("btnLogin");
       errEl.textContent = "";
       btn.disabled = true;
-      btn.textContent = "A entrar...";
+      btn.textContent = "Entrando...";
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
@@ -465,6 +774,7 @@
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
       }
+      closePayModal();
       await signOut(auth);
     };
 
@@ -487,7 +797,7 @@
       loginView.classList.add("hidden");
       appView.classList.remove("hidden");
       document.getElementById("userEmailLabel").textContent = user.email || "";
-      document.getElementById("syncStatus").textContent = "A ligar ao Firestore...";
+      document.getElementById("syncStatus").textContent = "Conectando ao Firestore...";
 
       unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
         if (snap.exists()) {
