@@ -265,7 +265,7 @@
     };
 
     let unsubscribeSnapshot = null;
-    let modalCtx = null; // { tipo: 'mensalidade'|'sorteio'|'emprestimo', membro?, mesIdx?, sorteioIdx?, empId? }
+    let modalCtx = null;
 
     const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const hojeISO = () => new Date().toISOString().slice(0, 10);
@@ -281,17 +281,6 @@
       t.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
-    }
-
-    async function saveState() {
-      if (!auth.currentUser) return;
-      try {
-        await setDoc(docRef, state);
-        showSavedToast();
-      } catch (err) {
-        console.error("Erro ao salvar no Firebase:", err);
-        document.getElementById("syncStatus").textContent = "Sem permissão para salvar (verifique regras/e-mail)";
-      }
     }
 
     function normalizeTxList(entry, legacyAmount) {
@@ -310,6 +299,62 @@
       return [];
     }
 
+    function buildFirestorePayload() {
+      const mensalidadesObj = {};
+      state.membros.forEach(m => {
+        const raw = state.mensalidades[m];
+        const mesesMap = {};
+        for (let i = 0; i < 12; i++) {
+          const entry = Array.isArray(raw) ? raw[i] : raw?.[String(i)];
+          mesesMap[String(i)] = normalizeTxList(entry, META_MENSALIDADE);
+        }
+        mensalidadesObj[m] = mesesMap;
+      });
+
+      const emprestimosClean = (state.emprestimos || []).map(e => ({
+        id: String(e.id || Date.now()),
+        membro: String(e.membro || ""),
+        valor: Number(e.valor || 0),
+        data: String(e.data || ""),
+        periodos: Math.max(1, Number(e.periodos || 1)),
+        pagamentos: normalizeTxList(e.pagamentos, 0),
+        quitado: Boolean(e.quitado)
+      }));
+
+      const sorteiosClean = (state.sorteios || []).map(s => {
+        const pagosObj = {};
+        state.membros.forEach(m => {
+          pagosObj[m] = normalizeTxList(s.pagos?.[m], META_SORTEIO);
+        });
+        return {
+          mes: String(s.mes || ""),
+          pagos: pagosObj,
+          ganhador1: String(s.ganhador1 || ""),
+          ganhador2: String(s.ganhador2 || "")
+        };
+      });
+
+      return {
+        membros: [...state.membros],
+        mensalidades: mensalidadesObj,
+        emprestimos: emprestimosClean,
+        sorteios: sorteiosClean
+      };
+    }
+
+    async function saveState() {
+      if (!auth.currentUser) return;
+      try {
+        const payload = buildFirestorePayload();
+        await setDoc(docRef, payload);
+        document.getElementById("syncStatus").textContent = "Sincronizado em tempo real (Firebase)";
+        showSavedToast();
+      } catch (err) {
+        console.error("Erro ao salvar no Firebase:", err);
+        document.getElementById("syncStatus").textContent = "Erro ao salvar: " + (err.code || err.message);
+      }
+    }
+
     function totalEmpComJuros(emp) {
       return Number(emp.valor || 0) * (1 + 0.2 * Number(emp.periodos || 1));
     }
@@ -319,8 +364,11 @@
       if (!state.mensalidades || typeof state.mensalidades !== "object") state.mensalidades = {};
 
       state.membros.forEach(m => {
-        const rawArr = Array.isArray(state.mensalidades[m]) ? state.mensalidades[m] : [];
-        state.mensalidades[m] = Array.from({ length: 12 }, (_, idx) => normalizeTxList(rawArr[idx], META_MENSALIDADE));
+        const raw = state.mensalidades[m];
+        state.mensalidades[m] = Array.from({ length: 12 }, (_, idx) => {
+          const entry = Array.isArray(raw) ? raw[idx] : raw?.[String(idx)];
+          return normalizeTxList(entry, META_MENSALIDADE);
+        });
       });
 
       if (!Array.isArray(state.emprestimos)) state.emprestimos = [];
@@ -536,7 +584,7 @@
       const sel = document.getElementById("empMembro");
       sel.innerHTML = state.membros.map(m => `<option value="${m}">${m}</option>`).join("");
 
-      // Tabela Empréstimos (parciais com valor e data)
+      // Tabela Empréstimos
       const tbEmp = document.getElementById("tabelaEmprestimos");
       tbEmp.innerHTML = "";
       state.emprestimos.forEach(e => {
@@ -589,7 +637,7 @@
         };
       });
 
-      // Sorteios (parcial com valor/data + ganhadores manuais)
+      // Sorteios
       const listaSort = document.getElementById("listaSorteios");
       listaSort.innerHTML = "";
       const optionsMembros = `<option value="">— Selecionar —</option>` +
