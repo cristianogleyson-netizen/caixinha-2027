@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,6 +20,8 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
     .container { max-width: 1100px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .user-email { font-size: 0.85rem; color: var(--muted); }
     .title-area h1 { font-size: 1.5rem; display: flex; align-items: center; gap: 8px; }
     .status { font-size: 0.85rem; color: var(--accent); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
@@ -38,6 +40,7 @@
     .section.active { display: block; }
     .btn { background: var(--accent); color: #052e16; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .btn:hover { background: var(--accent-hover); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; border: 1px solid var(--card-border); background: #1a2825; color: var(--text); cursor: pointer; }
     .btn-sm.paid { background: rgba(16, 185, 129, 0.2); color: var(--accent); border-color: var(--accent); }
     .btn-sm.pend { background: rgba(239, 68, 68, 0.15); color: var(--danger); border-color: rgba(239, 68, 68, 0.4); }
@@ -51,119 +54,145 @@
     #toast { position: fixed; top: 20px; right: 20px; background: var(--accent); color: #052e16; font-weight: 700; padding: 10px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; transform: translateY(-10px); z-index: 9999; }
     #toast.show { opacity: 1; transform: translateY(0); }
     .rules-list { list-style: none; display: grid; gap: 8px; margin-top: 8px; font-size: 0.92rem; color: #d1d5db; }
+    .login-wrap { max-width: 420px; margin: 48px auto; }
+    .login-box { display: grid; gap: 12px; margin-top: 12px; }
+    .error-msg { color: var(--danger); font-size: 0.88rem; min-height: 20px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div id="toast">✓ Salvo!</div>
 
   <div class="container">
-    <header>
-      <div class="title-area">
-        <h1>💰 Caixinha dos Amigos 2027</h1>
-        <div class="status"><span class="dot"></span> <span id="syncStatus">Conectando ao Firebase...</span></div>
-      </div>
-    </header>
-
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="resumo">Resumo</button>
-      <button class="tab-btn" data-tab="mensalidades">Mensalidades</button>
-      <button class="tab-btn" data-tab="emprestimos">Empréstimos</button>
-      <button class="tab-btn" data-tab="sorteios">Sorteios</button>
-    </div>
-
-    <!-- ABA RESUMO -->
-    <section id="resumo" class="section active">
-      <div class="grid">
-        <div class="card">
-          <div class="card-label">Saldo em Caixa</div>
-          <div class="card-value green" id="kpiSaldo">R$ 0,00</div>
-          <div class="sub">Mensalidades + juros + sorteios (líq.) − emprestado</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Mensalidades Recebidas</div>
-          <div class="card-value" id="kpiMensalidades">R$ 0,00</div>
-          <div class="sub" id="kpiMembrosCount">3 membros</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Emprestado (Aberto)</div>
-          <div class="card-value" id="kpiEmprestado">R$ 0,00</div>
-          <div class="sub" id="kpiEmprestimosCount">0 em aberto</div>
-        </div>
-        <div class="card">
-          <div class="card-label">A Receber de Empréstimos</div>
-          <div class="card-value yellow" id="kpiAReceber">R$ 0,00</div>
-          <div class="sub">Com juros de 20% a cada 30 dias</div>
-        </div>
-      </div>
-
+    <!-- ECRÃ DE LOGIN -->
+    <section id="loginView" class="login-wrap">
       <div class="card">
-        <div class="card-label">Regras Oficiais — 2027</div>
-        <ul class="rules-list">
-          <li>📅 <strong>Mensalidade:</strong> R$ 100,00 por membro, todo dia 01 de cada mês.</li>
-          <li>💸 <strong>Empréstimo:</strong> exclusivo para membros, limite de R$ 1.000,00, juros de 20% a cada 30 dias.</li>
-          <li>🎁 <strong>Sorteios:</strong> a cada 2 meses (Fev, Abr, Jun, Ago, Out, Dez). Valor: R$ 70,00 por pessoa. Prêmios: 1º R$ 200 (PIX) e 2º R$ 100 (PIX).</li>
-        </ul>
+        <h1 style="font-size: 1.35rem; margin-bottom: 6px;">🔐 Caixinha dos Amigos 2027</h1>
+        <p class="sub">Entre com o seu e-mail e palavra-passe autorizados no Firebase.</p>
+        <form id="loginForm" class="login-box">
+          <input type="email" id="loginEmail" placeholder="E-mail (ex.: karleti123@gmail.com)" required autocomplete="email" />
+          <input type="password" id="loginPassword" placeholder="Palavra-passe" required autocomplete="current-password" />
+          <div id="loginError" class="error-msg"></div>
+          <button type="submit" class="btn" id="btnLogin">Entrar</button>
+        </form>
       </div>
     </section>
 
-    <!-- ABA MENSALIDADES -->
-    <section id="mensalidades" class="section">
-      <div class="row-form">
-        <input type="text" id="novoMembroNome" placeholder="Nome do novo amigo" />
-        <button class="btn" id="btnAddMembro">+ Adicionar Membro</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Membro</th>
-              <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
-              <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
-            </tr>
-          </thead>
-          <tbody id="tabelaMensalidades"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ABA EMPRÉSTIMOS -->
-    <section id="emprestimos" class="section">
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="card-label" style="margin-bottom: 10px;">Registrar Novo Empréstimo (Máx. R$ 1.000,00)</div>
-        <div class="row-form" style="margin-bottom: 0;">
-          <select id="empMembro"></select>
-          <input type="number" id="empValor" placeholder="Valor (R$)" max="1000" min="1" />
-          <input type="date" id="empData" />
-          <button class="btn" id="btnAddEmprestimo">Registrar</button>
+    <!-- APLICAÇÃO PRINCIPAL -->
+    <div id="appView" class="hidden">
+      <header>
+        <div class="title-area">
+          <h1>💰 Caixinha dos Amigos 2027</h1>
+          <div class="status"><span class="dot"></span> <span id="syncStatus">A aguardar sessão...</span></div>
         </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Membro</th>
-              <th>Valor Original</th>
-              <th>Data</th>
-              <th>Períodos (30d)</th>
-              <th>Total c/ Juros (20%)</th>
-              <th>Status</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="tabelaEmprestimos"></tbody>
-        </table>
-      </div>
-    </section>
+        <div class="header-right">
+          <span id="userEmailLabel" class="user-email"></span>
+          <button class="btn-outline" id="btnLogout" type="button">Sair</button>
+        </div>
+      </header>
 
-    <!-- ABA SORTEIOS -->
-    <section id="sorteios" class="section">
-      <div id="listaSorteios" class="grid"></div>
-    </section>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="resumo">Resumo</button>
+        <button class="tab-btn" data-tab="mensalidades">Mensalidades</button>
+        <button class="tab-btn" data-tab="emprestimos">Empréstimos</button>
+        <button class="tab-btn" data-tab="sorteios">Sorteios</button>
+      </div>
+
+      <!-- ABA RESUMO -->
+      <section id="resumo" class="section active">
+        <div class="grid">
+          <div class="card">
+            <div class="card-label">Saldo em Caixa</div>
+            <div class="card-value green" id="kpiSaldo">R$ 0,00</div>
+            <div class="sub">Mensalidades + juros + sorteios (líq.) − emprestado</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Mensalidades Recebidas</div>
+            <div class="card-value" id="kpiMensalidades">R$ 0,00</div>
+            <div class="sub" id="kpiMembrosCount">3 membros</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Emprestado (Aberto)</div>
+            <div class="card-value" id="kpiEmprestado">R$ 0,00</div>
+            <div class="sub" id="kpiEmprestimosCount">0 em aberto</div>
+          </div>
+          <div class="card">
+            <div class="card-label">A Receber de Empréstimos</div>
+            <div class="card-value yellow" id="kpiAReceber">R$ 0,00</div>
+            <div class="sub">Com juros de 20% a cada 30 dias</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Regras Oficiais — 2027</div>
+          <ul class="rules-list">
+            <li>📅 <strong>Mensalidade:</strong> R$ 100,00 por membro, todo dia 01 de cada mês.</li>
+            <li>💸 <strong>Empréstimo:</strong> exclusivo para membros, limite de R$ 1.000,00, juros de 20% a cada 30 dias.</li>
+            <li>🎁 <strong>Sorteios:</strong> a cada 2 meses (Fev, Abr, Jun, Ago, Out, Dez). Valor: R$ 70,00 por pessoa. Prémios: 1.º R$ 200 (PIX) e 2.º R$ 100 (PIX).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ABA MENSALIDADES -->
+      <section id="mensalidades" class="section">
+        <div class="row-form">
+          <input type="text" id="novoMembroNome" placeholder="Nome do novo amigo" />
+          <button class="btn" id="btnAddMembro">+ Adicionar Membro</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Membro</th>
+                <th>Jan</th><th>Fev</th><th>Mar</th><th>Abr</th><th>Mai</th><th>Jun</th>
+                <th>Jul</th><th>Ago</th><th>Set</th><th>Out</th><th>Nov</th><th>Dez</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaMensalidades"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA EMPRÉSTIMOS -->
+      <section id="emprestimos" class="section">
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-label" style="margin-bottom: 10px;">Registar Novo Empréstimo (Máx. R$ 1.000,00)</div>
+          <div class="row-form" style="margin-bottom: 0;">
+            <select id="empMembro"></select>
+            <input type="number" id="empValor" placeholder="Valor (R$)" max="1000" min="1" />
+            <input type="date" id="empData" />
+            <button class="btn" id="btnAddEmprestimo">Registar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Membro</th>
+                <th>Valor Original</th>
+                <th>Data</th>
+                <th>Períodos (30d)</th>
+                <th>Total c/ Juros (20%)</th>
+                <th>Estado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaEmprestimos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA SORTEIOS -->
+      <section id="sorteios" class="section">
+        <div id="listaSorteios" class="grid"></div>
+      </section>
+    </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDxzDoxV30nO9Hq1hM8tGBy8eiSOFYp1kw",
@@ -177,6 +206,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
     const docRef = doc(db, "caixinhas", "amigos-2027");
 
     const MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
@@ -184,10 +214,12 @@
 
     let state = {
       membros: ["Cristiano Silva", "Kátia Simone", "Alessandra Ferreira"],
-      mensalidades: {}, // { "Cristiano Silva": [false, ...12] }
-      emprestimos: [],  // { id, membro, valor, data, periodos, quitado }
+      mensalidades: {},
+      emprestimos: [],
       sorteios: MESES_SORTEIO.map(mes => ({ mes, pagos: {}, ganhador1: "", ganhador2: "" }))
     };
+
+    let unsubscribeSnapshot = null;
 
     const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -200,12 +232,13 @@
     }
 
     async function saveState() {
+      if (!auth.currentUser) return;
       try {
         await setDoc(docRef, state);
         showSavedToast();
       } catch (err) {
-        console.error("Erro ao salvar no Firebase:", err);
-        document.getElementById("syncStatus").textContent = "Erro ao sincronizar (verifique regras do Firestore)";
+        console.error("Erro ao guardar no Firebase:", err);
+        document.getElementById("syncStatus").textContent = "Sem permissão para guardar (verifique regras/e-mail)";
       }
     }
 
@@ -222,7 +255,6 @@
     function render() {
       normalizeState();
 
-      // KPIs
       let totalMensalidades = 0;
       state.membros.forEach(m => {
         (state.mensalidades[m] || []).forEach(p => { if (p) totalMensalidades += 100; });
@@ -261,7 +293,6 @@
       document.getElementById("kpiEmprestimosCount").textContent = `${qtdAbertos} em aberto`;
       document.getElementById("kpiAReceber").textContent = fmt(aReceber);
 
-      // Tabela Mensalidades
       const tbMens = document.getElementById("tabelaMensalidades");
       tbMens.innerHTML = "";
       state.membros.forEach(m => {
@@ -284,11 +315,9 @@
         };
       });
 
-      // Select Empréstimo
       const sel = document.getElementById("empMembro");
       sel.innerHTML = state.membros.map(m => `<option value="${m}">${m}</option>`).join("");
 
-      // Tabela Empréstimos
       const tbEmp = document.getElementById("tabelaEmprestimos");
       tbEmp.innerHTML = "";
       state.emprestimos.forEach(e => {
@@ -304,9 +333,9 @@
             <button class="btn-sm" data-act="plus" data-id="${e.id}">+30d</button>
           </td>
           <td class="yellow"><strong>${fmt(total)}</strong></td>
-          <td><span class="btn-sm ${e.quitado ? 'paid' : 'pend'}">${e.quitado ? 'Quitado' : 'Aberto'}</span></td>
+          <td><span class="btn-sm ${e.quitado ? 'paid' : 'pend'}">${e.quitado ? 'Liquidado' : 'Aberto'}</span></td>
           <td style="display:flex;gap:6px;">
-            <button class="btn-sm" data-act="toggle" data-id="${e.id}">${e.quitado ? 'Reabrir' : 'Quitar'}</button>
+            <button class="btn-sm" data-act="toggle" data-id="${e.id}">${e.quitado ? 'Reabrir' : 'Liquidar'}</button>
             <button class="btn-danger" data-act="del" data-id="${e.id}">X</button>
           </td>
         `;
@@ -327,7 +356,6 @@
         };
       });
 
-      // Sorteios
       const listaSort = document.getElementById("listaSorteios");
       listaSort.innerHTML = "";
       state.sorteios.forEach((s, sIdx) => {
@@ -344,9 +372,9 @@
           <div class="card-label">Sorteio — ${s.mes} 2027</div>
           ${membrosHtml}
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--card-border);font-size:0.85rem;">
-            <div>🥇 1º (R$ 200 PIX): <strong class="green">${s.ganhador1 || "A definir"}</strong></div>
-            <div>🥈 2º (R$ 100 PIX): <strong class="yellow">${s.ganhador2 || "A definir"}</strong></div>
-            <button class="btn" style="width:100%;margin-top:8px;padding:7px;" data-draw="${sIdx}">Sortear Ganhadores</button>
+            <div>🥇 1.º (R$ 200 PIX): <strong class="green">${s.ganhador1 || "A definir"}</strong></div>
+            <div>🥈 2.º (R$ 100 PIX): <strong class="yellow">${s.ganhador2 || "A definir"}</strong></div>
+            <button class="btn" style="width:100%;margin-top:8px;padding:7px;" data-draw="${sIdx}">Sortear Vencedores</button>
           </div>
         `;
         listaSort.appendChild(card);
@@ -378,7 +406,6 @@
       });
     }
 
-    // Eventos UI
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -413,20 +440,69 @@
       saveState();
     };
 
-    // Escuta em tempo real do Firestore
-    onSnapshot(docRef, (snap) => {
-      if (snap.exists()) {
-        state = snap.data();
-        document.getElementById("syncStatus").textContent = "Sincronizado em tempo real (Firebase)";
-      } else {
-        saveState();
-        document.getElementById("syncStatus").textContent = "Banco iniciado no Firebase";
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLogin");
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "A entrar...";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        console.error("Erro de login:", err);
+        errEl.textContent = "Credenciais inválidas ou conta não autorizada no Firebase.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar";
       }
-      render();
-    }, (err) => {
-      console.error("Erro onSnapshot:", err);
-      document.getElementById("syncStatus").textContent = "Sem permissão no Firestore (ative modo de teste)";
-      render();
+    };
+
+    document.getElementById("btnLogout").onclick = async () => {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      const loginView = document.getElementById("loginView");
+      const appView = document.getElementById("appView");
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (!user) {
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        document.getElementById("userEmailLabel").textContent = "";
+        return;
+      }
+
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      document.getElementById("userEmailLabel").textContent = user.email || "";
+      document.getElementById("syncStatus").textContent = "A ligar ao Firestore...";
+
+      unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+        if (snap.exists()) {
+          state = snap.data();
+          document.getElementById("syncStatus").textContent = "Sincronizado em tempo real (Firebase)";
+        } else {
+          saveState();
+          document.getElementById("syncStatus").textContent = "Base iniciada no Firebase";
+        }
+        render();
+      }, (err) => {
+        console.error("Erro onSnapshot:", err);
+        document.getElementById("syncStatus").textContent = "Acesso negado (confira regras e e-mail autorizado)";
+        render();
+      });
     });
   </script>
 </body>
